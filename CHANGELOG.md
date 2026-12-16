@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   of the matched host's interfaces. Reads `ansible-inventory --list` JSON or
   plain INI, from files or inline (`inventory_text`, for HTTP deployments); read-only; in the `ops` tier; runs headless for a nightly check.
 
+### Fixed
+
+- **HTTP mode in a container** (ADR 170): the image can import the server
+  (`PYTHONUSERBASE`); `--transport sse|streamable-http` starts again (host
+  and port go to the server settings); clients on a container network are
+  no longer refused with 421 when the server binds a non-local address.
+
 ## [1.19.1] - 2026-11-26
 
 ### Fixed

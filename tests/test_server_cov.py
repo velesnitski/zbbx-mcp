@@ -12,6 +12,7 @@ import asyncio
 import atexit
 import logging
 import sys
+import types
 from types import SimpleNamespace
 
 import pytest
@@ -334,9 +335,12 @@ class TestCreateServer:
 class _FakeMCP:
     def __init__(self):
         self.runs: list[dict] = []
+        self.settings = types.SimpleNamespace(host=None, port=None, transport_security="guard")
 
-    def run(self, **kwargs):
-        self.runs.append(kwargs)
+    # The real FastMCP.run signature: a fake that accepted any keyword hid
+    # that host and port were passed to it, and HTTP mode never started.
+    def run(self, transport="stdio", mount_path=None):
+        self.runs.append({"transport": transport})
 
 
 class TestMain:
@@ -361,7 +365,23 @@ class TestMain:
             "zbbx-mcp", "--transport", "streamable-http", "--host", "127.0.0.1", "--port", "8999",
         ])
         main()
-        assert fake.runs == [{"transport": "streamable-http", "host": "127.0.0.1", "port": 8999}]
+        assert fake.runs == [{"transport": "streamable-http"}]
+        assert (fake.settings.host, fake.settings.port) == ("127.0.0.1", 8999)
+        assert fake.settings.transport_security == "guard"  # localhost keeps the guard
+
+    def test_container_bind_admits_remote_host_headers(self, monkeypatch):
+        fake = _FakeMCP()
+        monkeypatch.setattr(server_mod, "create_server", lambda: (fake, {}))
+        monkeypatch.setattr(sys, "argv", ["zbbx-mcp", "--transport", "streamable-http"])
+        main()
+        assert fake.settings.host == "0.0.0.0" and fake.settings.transport_security is None
+
+    def test_fake_run_matches_the_real_signature(self):
+        import inspect
+
+        from mcp.server.fastmcp import FastMCP
+        real = list(inspect.signature(FastMCP.run).parameters)
+        assert list(inspect.signature(_FakeMCP.run).parameters) == real
 
     def test_unknown_transport_is_rejected_before_the_server_starts(self, monkeypatch):
         called: list = []

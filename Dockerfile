@@ -9,7 +9,8 @@ FROM python:3.12-slim
 WORKDIR /app
 RUN groupadd -r zbbx && useradd -r -g zbbx -d /app zbbx
 COPY --from=builder /root/.local /home/zbbx/.local
-ENV PATH=/home/zbbx/.local/bin:$PATH
+ENV PATH=/home/zbbx/.local/bin:$PATH \
+    PYTHONUSERBASE=/home/zbbx/.local
 
 USER zbbx
 

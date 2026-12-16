@@ -306,7 +306,15 @@ def main():
     if args.transport == "stdio":
         mcp.run(transport="stdio")
     else:
-        mcp.run(transport=args.transport, host=args.host, port=args.port)
+        # FastMCP.run takes no host or port: they are server settings. The
+        # SDK's DNS-rebinding guard admits only localhost Host headers; bound
+        # anywhere else (a container's 0.0.0.0) it would refuse every remote
+        # client, so it stays on only for a localhost bind (ADR 170).
+        mcp.settings.host = args.host
+        mcp.settings.port = args.port
+        if args.host not in ("127.0.0.1", "localhost", "::1"):
+            mcp.settings.transport_security = None
+        mcp.run(transport=args.transport)
 
 
 if __name__ == "__main__":
