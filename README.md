@@ -181,6 +181,7 @@ specific tools you don't want.
 | `ZABBIX_URL` | Yes | Zabbix server URL (e.g., `https://zabbix.example.com`) |
 | `ZABBIX_TOKEN` | Yes | Zabbix API token |
 | `ZABBIX_READ_ONLY` | No | Set to `true` to disable write operations |
+| `ZABBIX_ALLOWED_HOSTS` | No | Extra `Host` headers the HTTP transports accept (`host:port` or `host:*`, comma-separated), such as a container's service name; localhost is always allowed (ADR 170) |
 | `ZABBIX_DATACENTER_CIDRS` | No | Datacenter ranges as `{"Provider": [["198.51.100.0/24", "City, CC"], …]}`, inline JSON or a path to a JSON file. Most-specific-first; unusable input disables the override rather than half-applying. The built-in table is empty, so unset means no city is reported. Draft one with `scripts/bootstrap_datacenter_ranges.py` (ADR 122) |
 | `ZABBIX_APP_MAP` | No | The product's own catalogue (audiences → sections → entries → member servers by IP) as inline JSON or a path to a JSON file, written by a private exporter. Read on every call, never cached; unusable input means no map rather than a partial one. Unset = `get_app_view` says why (ADR 143) |
 | `ZBBX_SENSITIVE_STRINGS` | No | Deny-list (file path or inline `a,b,c`) of identifiers that must not appear in test fixtures. Enforced by the fixture guard when set, skipped loudly when unset (ADR 119) |
@@ -488,6 +489,8 @@ uvx --from git+https://github.com/velesnitski/zbbx-mcp zbbx-mcp --transport sse 
 
 The server will be available at `http://localhost:8000/sse`.
 
+The HTTP server has no login of its own: run it with `ZABBIX_READ_ONLY=true`, keep it on a private network, and put authentication in front of anything wider. It binds `127.0.0.1` unless `--host` says otherwise (ADR 170).
+
 ### Start with streamable HTTP transport
 
 ```bash
@@ -504,7 +507,7 @@ The server will be available at `http://localhost:8000/mcp`.
 |------|---------|-------------|
 | `--version` | — | Print the version and exit (e.g. `uvx --from … zbbx-mcp --version`) |
 | `--transport` | `stdio` | Transport protocol: `stdio`, `sse`, or `streamable-http` |
-| `--host` | `0.0.0.0` | Host to bind to |
+| `--host` | `127.0.0.1` | Host to bind to; a container passes `0.0.0.0` |
 | `--port` | `8000` | Port to bind to |
 
 ### n8n setup

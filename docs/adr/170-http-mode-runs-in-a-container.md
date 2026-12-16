@@ -22,14 +22,20 @@ The image and the HTTP transports were documented but did not work:
 - The image sets `PYTHONUSERBASE` to where the packages are.
 - Host and port go to `mcp.settings`; `run()` gets only the transport. The
   test fake has the real signature, and a test pins it to `FastMCP.run`.
-- The guard stays on for a localhost bind and is off for any other bind,
-  the SDK's own rule for a server built with that host (as in the sibling
-  YouTrack server). A network bind belongs on a private network; the
-  server has no authentication of its own.
+- **The guard is always on.** It admits localhost plus the hosts in
+  `ZABBIX_ALLOWED_HOSTS` (comma-separated `host:port` or `host:*`), such
+  as a container's service name. Turning it off for a network bind would
+  let a web page reach the server through a rebound DNS name.
+- **`--host` defaults to `127.0.0.1`.** A plain `--transport
+  streamable-http` serves only this machine; the image passes
+  `--host 0.0.0.0` itself and serves streamable HTTP by default.
+- The HTTP server has no login of its own. A network deployment runs with
+  `ZABBIX_READ_ONLY=true`, on a private network, and behind
+  authentication if anything outside that network can reach it.
 
 ## Consequences
 
-- `docker run … --transport streamable-http` serves `/mcp` with a
-  read-only root filesystem, a `/tmp` tmpfs and no capabilities.
-- A deployment that exposes the port beyond a private network must put
-  authentication in front of it, as before.
+- `docker run -e ZABBIX_ALLOWED_HOSTS=<service>:* …` serves `/mcp` with
+  a read-only root filesystem, a `/tmp` tmpfs and no capabilities.
+- Before this release a plain HTTP start bound every interface; it now
+  binds localhost unless told otherwise.

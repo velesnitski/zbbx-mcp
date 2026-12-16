@@ -367,14 +367,30 @@ class TestMain:
         main()
         assert fake.runs == [{"transport": "streamable-http"}]
         assert (fake.settings.host, fake.settings.port) == ("127.0.0.1", 8999)
-        assert fake.settings.transport_security == "guard"  # localhost keeps the guard
+        assert fake.settings.transport_security.enable_dns_rebinding_protection
 
-    def test_container_bind_admits_remote_host_headers(self, monkeypatch):
+    def test_default_bind_is_localhost_with_the_guard_on(self, monkeypatch):
         fake = _FakeMCP()
         monkeypatch.setattr(server_mod, "create_server", lambda: (fake, {}))
+        monkeypatch.delenv("ZABBIX_ALLOWED_HOSTS", raising=False)
         monkeypatch.setattr(sys, "argv", ["zbbx-mcp", "--transport", "streamable-http"])
         main()
-        assert fake.settings.host == "0.0.0.0" and fake.settings.transport_security is None
+        sec = fake.settings.transport_security
+        assert fake.settings.host == "127.0.0.1"
+        assert sec.enable_dns_rebinding_protection
+        assert sec.allowed_hosts == ["127.0.0.1:*", "localhost:*", "[::1]:*"]
+
+    def test_container_bind_keeps_the_guard_and_admits_named_hosts(self, monkeypatch):
+        fake = _FakeMCP()
+        monkeypatch.setattr(server_mod, "create_server", lambda: (fake, {}))
+        monkeypatch.setenv("ZABBIX_ALLOWED_HOSTS", "zabbix-mcp:*, mcp.example.com:443")
+        monkeypatch.setattr(sys, "argv", [
+            "zbbx-mcp", "--transport", "streamable-http", "--host", "0.0.0.0"])
+        main()
+        sec = fake.settings.transport_security
+        assert fake.settings.host == "0.0.0.0" and sec.enable_dns_rebinding_protection
+        assert sec.allowed_hosts[-2:] == ["zabbix-mcp:*", "mcp.example.com:443"]
+        assert "http://zabbix-mcp:*" in sec.allowed_origins
 
     def test_fake_run_matches_the_real_signature(self):
         import inspect

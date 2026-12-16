@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.20.1] - 2026-12-16
+
+### Added
+
+- `reconcile_ansible_inventory` takes the inventory inline
+  (`inventory_text`), for an HTTP deployment whose server cannot see the
+  client's files (ADR 169).
+- `ZABBIX_ALLOWED_HOSTS`: extra `Host` headers the HTTP transports accept,
+  such as a container's service name (ADR 170).
+
+### Fixed
+
+- **HTTP mode in a container** (ADR 170): the image can import the server
+  (`PYTHONUSERBASE`) and serves streamable HTTP by default;
+  `--transport sse|streamable-http` starts again (host and port go to the
+  server settings).
+
+### Security
+
+- `--host` defaults to `127.0.0.1` instead of every interface, and the
+  DNS-rebinding guard is always on (ADR 170).
+
 ## [1.20.0] - 2026-12-16
 
 ### Added
@@ -13,14 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   against the hosts Zabbix monitors – hosts managed but not monitored, hosts
   monitored but in no inventory (by product), and `ansible_host` IPs on none
   of the matched host's interfaces. Reads `ansible-inventory --list` JSON or
-  plain INI, from files or inline (`inventory_text`, for HTTP deployments); read-only; in the `ops` tier; runs headless for a nightly check.
-
-### Fixed
-
-- **HTTP mode in a container** (ADR 170): the image can import the server
-  (`PYTHONUSERBASE`); `--transport sse|streamable-http` starts again (host
-  and port go to the server settings); clients on a container network are
-  no longer refused with 421 when the server binds a non-local address.
+  plain INI; read-only; in the `ops` tier; runs headless for a nightly check.
 
 ## [1.19.1] - 2026-11-26
 

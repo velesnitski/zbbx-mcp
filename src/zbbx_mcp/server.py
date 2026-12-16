@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 
 from zbbx_mcp.budget import response_budget
 from zbbx_mcp.client import ZabbixClient
@@ -268,6 +269,22 @@ def create_server() -> tuple[FastMCP, dict[str, ZabbixClient]]:
     return mcp, clients
 
 
+_LOCAL_HOSTS = ("127.0.0.1:*", "localhost:*", "[::1]:*")
+
+
+def transport_security(extra_hosts: str) -> TransportSecuritySettings:
+    """The DNS-rebinding guard for the HTTP transports, always on (ADR 170).
+
+    Admits localhost plus the comma-separated ``ZABBIX_ALLOWED_HOSTS``
+    (``host:port`` or ``host:*``), such as a container's service name, so a
+    web page cannot reach the server through a rebound DNS name.
+    """
+    hosts = list(_LOCAL_HOSTS) + [h.strip() for h in extra_hosts.split(",") if h.strip()]
+    origins = [f"{scheme}://{h}" for h in hosts for scheme in ("http", "https")]
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins)
+
+
 def main():
     import argparse
     import sys
@@ -294,7 +311,8 @@ def main():
         help="Transport protocol (default: stdio)",
     )
     parser.add_argument(
-        "--host", default="0.0.0.0", help="Host to bind to (default: 0.0.0.0)"
+        "--host", default="127.0.0.1",
+        help="Host to bind to (default: 127.0.0.1; a container passes 0.0.0.0)"
     )
     parser.add_argument(
         "--port", type=int, default=8000, help="Port to bind to (default: 8000)"
@@ -306,14 +324,11 @@ def main():
     if args.transport == "stdio":
         mcp.run(transport="stdio")
     else:
-        # FastMCP.run takes no host or port: they are server settings. The
-        # SDK's DNS-rebinding guard admits only localhost Host headers; bound
-        # anywhere else (a container's 0.0.0.0) it would refuse every remote
-        # client, so it stays on only for a localhost bind (ADR 170).
+        # FastMCP.run takes no host or port: they are server settings.
         mcp.settings.host = args.host
         mcp.settings.port = args.port
-        if args.host not in ("127.0.0.1", "localhost", "::1"):
-            mcp.settings.transport_security = None
+        mcp.settings.transport_security = transport_security(
+            os.environ.get("ZABBIX_ALLOWED_HOSTS", ""))
         mcp.run(transport=args.transport)
 
 

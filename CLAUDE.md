@@ -117,6 +117,7 @@ uv run zbbx-mcp run <tool> key=value       # call one tool headless (ADR 163)
 | `ZABBIX_CONFIG_CACHE_TTL` | Seconds configuration reads (NIC discovery) stay cached; default 300, `0` off; writes clear it — ADR 166 |
 | `ZABBIX_TREND_CONCURRENCY` | Trend requests in flight, 1–16, default 4 — ADR 166 |
 | `ZABBIX_READ_ONLY` | Disable write operations |
+| `ZABBIX_ALLOWED_HOSTS` | Extra Host headers the HTTP transports accept (DNS-rebinding guard, always on) — ADR 170 |
 | `ZABBIX_PROVIDER_CIDRS` | Provider → CIDR map (inline JSON or a file path) searched before the generated table, most-specific-first. **This is where accurate detection comes from** — the built-in table resolves little of any specific deployment. Draft one with the `build_provider_overrides` tool. Unset = generated table only, ADR 120 |
 | `ZABBIX_DATACENTER_CIDRS` | Datacenter ranges as `{"Provider": [["cidr", "City, CC"], …]}` (inline JSON or a file path), most-specific-first. **The built-in table is empty** — unset means no city is reported. Draft one with the `build_datacenter_overrides` tool, ADR 122 |
 | `ZABBIX_APP_MAP` | The product's catalogue (inline JSON or a file path) written by a private exporter — audiences → sections → entries → members by IP. Read per call, fail-closed; unset = `get_app_view` says so, ADR 143 |
