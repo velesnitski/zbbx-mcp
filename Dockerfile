@@ -20,4 +20,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD python -c "import zbbx_mcp" || exit 1
 
 ENTRYPOINT ["zbbx-mcp"]
-CMD ["--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["--transport", "sse", "--host", "0.0.0.0", "--port", "8000"]

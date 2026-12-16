@@ -18,14 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - **HTTP mode in a container** (ADR 170): the image can import the server
-  (`PYTHONUSERBASE`) and serves streamable HTTP by default;
-  `--transport sse|streamable-http` starts again (host and port go to the
-  server settings).
+  (`PYTHONUSERBASE`); `--transport sse|streamable-http` starts again (host
+  and port go to the server settings). The image keeps SSE as its default.
 
 ### Security
 
 - `--host` defaults to `127.0.0.1` instead of every interface, and the
-  DNS-rebinding guard is always on (ADR 170).
+  DNS-rebinding guard is always on (ADR 170). **Breaking for network
+  binds:** a server reached from another machine or container now needs
+  `--host 0.0.0.0` (the image passes it) and that client's host name in
+  `ZABBIX_ALLOWED_HOSTS`, or it answers 421.
+- The compose example publishes the port on `127.0.0.1` only and sets
+  `ZABBIX_READ_ONLY=true`.
 
 ## [1.20.0] - 2026-12-16
 

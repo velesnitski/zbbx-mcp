@@ -28,7 +28,9 @@ The image and the HTTP transports were documented but did not work:
   let a web page reach the server through a rebound DNS name.
 - **`--host` defaults to `127.0.0.1`.** A plain `--transport
   streamable-http` serves only this machine; the image passes
-  `--host 0.0.0.0` itself and serves streamable HTTP by default.
+  `--host 0.0.0.0` itself and keeps SSE as its default transport. The
+  compose example publishes the port on `127.0.0.1` only and sets
+  `ZABBIX_READ_ONLY=true`.
 - The HTTP server has no login of its own. A network deployment runs with
   `ZABBIX_READ_ONLY=true`, on a private network, and behind
   authentication if anything outside that network can reach it.

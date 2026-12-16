@@ -2,7 +2,9 @@ services:
   zabbix-mcp:
     build: .
     ports:
-      - "8000:8000"
+      # This machine only. Publishing on every interface would serve the tools
+      # with no login to the whole network (ADR 170).
+      - "127.0.0.1:8000:8000"
     environment:
       - ZABBIX_URL=https://your-zabbix.example.com
       - ZABBIX_TOKEN=your_api_token
@@ -12,6 +14,10 @@ services:
       # - ZABBIX_PROD_TOKEN=prod_token
       # - ZABBIX_STAGING_URL=https://zabbix.staging.company.com
       # - ZABBIX_STAGING_TOKEN=staging_token
-      # - ZABBIX_READ_ONLY=true
+      # No write tools over HTTP: the server has no login of its own.
+      - ZABBIX_READ_ONLY=true
+      # Another container reaching this one by its service name must be
+      # allowed, or the DNS-rebinding guard refuses it with 421:
+      # - ZABBIX_ALLOWED_HOSTS=zabbix-mcp:*
       # - DISABLED_TOOLS=acknowledge_problem
     restart: unless-stopped

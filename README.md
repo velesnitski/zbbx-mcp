@@ -570,7 +570,7 @@ pytest
 
 - Tokens are passed via environment variables — never hardcoded
 - In **stdio** mode, the server has no network exposure (local pipes only)
-- In **SSE/HTTP** mode, the server listens on a network port — bind to `127.0.0.1` if you don't need external access, or use a reverse endpoint with authentication for production
+- In **SSE/HTTP** mode the server binds `127.0.0.1` unless `--host` says otherwise and has no login of its own: run it with `ZABBIX_READ_ONLY=true`, and put authentication in front of anything beyond this machine. Its DNS-rebinding guard admits only localhost and the hosts in `ZABBIX_ALLOWED_HOSTS` (ADR 170)
 - HTTPS enforced by default (non-HTTPS URLs are blocked unless `ZABBIX_ALLOW_HTTP=1`)
 - Consider using a token with minimal required permissions (read-only if you don't need write tools)
 - Error messages truncated to 200 chars to prevent leaking internal API details
