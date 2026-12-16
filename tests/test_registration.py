@@ -186,6 +186,8 @@ EXPECTED_TOOLS = {
     "compare_servers",
     # crosscheck.py
     "compare_report_facts",
+    # ansible_reconcile.py
+    "reconcile_ansible_inventory",
     "get_health_assessment",
     "get_shutdown_candidates",
     "get_capacity_planning",

@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.20.0] - 2026-12-16
+
+### Added
+
+- **`reconcile_ansible_inventory`** (ADR 169): diffs Ansible inventories
+  against the hosts Zabbix monitors – hosts managed but not monitored, hosts
+  monitored but in no inventory (by product), and `ansible_host` IPs on none
+  of the matched host's interfaces. Reads `ansible-inventory --list` JSON or
+  plain INI; read-only; in the `ops` tier; runs headless for a nightly check.
+
 ## [1.19.1] - 2026-11-26
 
 ### Fixed

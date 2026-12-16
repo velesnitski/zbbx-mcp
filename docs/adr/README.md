@@ -217,6 +217,7 @@ fixed headings (`## Problem`, `## Decision`, `## Test approach`,
 | [166](166-configuration-cache-and-lean-trend-reads.md) | Configuration cache and lean trend reads | Cached, coalesced NIC discovery read by item id; one discovery for the traffic map; average-only trend reads where extremes are unused; per-day keys and orjson parsing; configurable trend concurrency. |
 | [167](167-reverse-dns-examples-use-documentation-domains.md) | Reverse-DNS examples use documentation domains | The `rdns_label` docstrings and test use `example.*` names, per ADR 127. |
 | [168](168-error-reporting-never-stops-the-server.md) | Error reporting never stops the server | `sentry-sdk` capped below 3; Sentry setup retries without a rejected option and otherwise disables itself instead of failing startup. |
+| [169](169-ansible-inventory-reconcile.md) | Reconcile Ansible inventories with monitored hosts | `reconcile_ansible_inventory`: managed-not-monitored, monitored-not-managed by product, IP drift; reads `ansible-inventory --list` JSON or INI; ambiguous short names never match. |
 
 ## Writing a new ADR
 

@@ -4,6 +4,7 @@ from zbbx_mcp.resolver import InstanceResolver
 from zbbx_mcp.tools import (
     alerts,
     analysis,
+    ansible_reconcile,
     app_view,
     audit,
     availability,
@@ -278,6 +279,7 @@ ALL_TOOLS: frozenset[str] = frozenset({
     "import_server_costs",
     "link_template",
     "rank_problem_cause",
+    "reconcile_ansible_inventory",
     "reconcile_billing_audit",
     "rollback_by_index",
     "rollback_last",
@@ -323,7 +325,7 @@ def register_all(
         html_report, geo_traffic, geo_health, geo_inventory, app_view, executive, predictive, ceo_report, service_brief, analysis,
         web_scenarios, correlation, ip_history, loss_drift, disruption, risk, floods,
         telemetry, diagnose, triage, check_flaps, crosscheck, tokens, dead_protocols,
-        bootstrap,
+        bootstrap, ansible_reconcile,
     ]
     for module in modules:
         module.register(mcp, resolver, skip=skip)

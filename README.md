@@ -3,7 +3,7 @@
 [![Tests](https://github.com/velesnitski/zbbx-mcp/actions/workflows/test.yml/badge.svg)](https://github.com/velesnitski/zbbx-mcp/actions/workflows/test.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Tools: 173](https://img.shields.io/badge/tools-174-brightgreen.svg)](#what-it-does)
+[![Tools: 175](https://img.shields.io/badge/tools-175-brightgreen.svg)](#what-it-does)
 [![Latest release](https://img.shields.io/github/v/release/velesnitski/zbbx-mcp.svg)](https://github.com/velesnitski/zbbx-mcp/releases)
 
 Zabbix MCP server for [Claude Code](https://claude.com/claude-code), [GitHub Copilot](https://github.com/features/copilot), [Codex CLI](https://github.com/openai/codex), [n8n](https://n8n.io), and any MCP-compatible client. Talk to your Zabbix monitoring in natural language.
@@ -91,7 +91,7 @@ You should see `zabbix` listed when Claude starts. Try asking: *"Show current pr
 
 ## What it does
 
-**174 tools**:
+**175 tools**:
 
 | Category | Tools |
 |----------|-------|
@@ -132,7 +132,7 @@ You should see `zabbix` listed when Claude starts. Try asking: *"Show current pr
 | **Risk & Impact** | `get_at_risk_hosts`, `get_disruption_blast_radius` |
 | **External IP History** | `get_external_ip_history`, `get_recovery_score` |
 | **Self-introspection** | `get_telemetry_summary` |
-| **Cross-system checks** | `compare_report_facts` — diff a reporting pipeline's published facts against live Zabbix |
+| **Cross-system checks** | `compare_report_facts` — diff a reporting pipeline's published facts against live Zabbix; `reconcile_ansible_inventory` — Ansible inventories vs monitored hosts: unmonitored, unmanaged, IP drift (ADR 169) |
 | **Composite diagnostics** | `diagnose_host`, `bulk_diagnose`, `diagnose_subnet` |
 | **Alert triage** | `triage_slack_alert` — resolve an alert line's host, re-query live Zabbix, return an authoritative verdict (read-only) |
 | **Product catalogue** | `get_app_view` — what the client app offers under an audience / section / entry, joined to live Zabbix by member IP; the catalogue is read from `ZABBIX_APP_MAP`, never inferred from hostnames or groups (ADR 143) |
@@ -157,17 +157,17 @@ get_traffic_report(country="us")
 
 ## Choosing a tier
 
-The full 174-tool catalog costs ~30k tokens at every session start (the
+The full 175-tool catalog costs ~30k tokens at every session start (the
 LLM has to load every tool's schema). For most sessions you only use a
 subset. `ZABBIX_TIER` ships preset bundles that cut this:
 
 | Tier | Tools | Handshake (~tokens) | Use when |
 |------|------:|--------------------:|----------|
 | `core` | 27 | ~4k | Read-only Zabbix querying — search, get, problems, dashboards |
-| `ops` | 61 | ~9k | Incident response — `core` + correlation, disruption detection, risk scoring, IP history, extended health |
+| `ops` | 62 | ~9k | Incident response — `core` + correlation, disruption detection, risk scoring, IP history, extended health |
 | `finance` | 49 | ~7k | Cost / billing — `core` + cost imports, audits, provider analysis |
 | `reports` | 65 | ~10k | Executive reporting — `core` + report generators, executive analytics, geo, inventory |
-| `full` | 174 | ~25k | Default — everything (no restriction) |
+| `full` | 175 | ~25k | Default — everything (no restriction) |
 
 `ZABBIX_TIER=ops` saves ~18k tokens per session compared to the default.
 Switch tiers by changing the env var; the server picks it up on restart.

@@ -90,6 +90,8 @@ OPS_EXTRA: frozenset[str] = frozenset({
     "correlate_logs",
     # cross-system consistency check
     "compare_report_facts",
+    # Ansible inventory vs Zabbix host register (ADR 169)
+    "reconcile_ansible_inventory",
 })
 
 # Cost / billing tier.

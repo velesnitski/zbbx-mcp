@@ -4,7 +4,7 @@ Instructions for Claude Code when working in this repository.
 
 ## Project
 
-Zabbix MCP server — 174 tools across 40+ modules. Python 3.10+, FastMCP framework, async httpx HTTP/2 client. Zabbix 6.2–8.0.
+Zabbix MCP server — 175 tools across 40+ modules. Python 3.10+, FastMCP framework, async httpx HTTP/2 client. Zabbix 6.2–8.0.
 
 ## Commands
 
@@ -95,6 +95,7 @@ uv run zbbx-mcp run <tool> key=value       # call one tool headless (ADR 163)
 | `check_flaps.py` | 1 | `detect_check_flaps` — minute-level flap matrix: prober-noise subtraction, TEST-check split, chronic-but-triggerless ranking |
 | `bootstrap.py` | 2 | `build_provider_overrides`, `build_datacenter_overrides` — draft the deployment-specific range files ADR 120/122 expect, named from reverse DNS; write a draft for review, never the live file |
 | `crosscheck.py` | 1 | `compare_report_facts` — diff a sibling reporting pipeline's published facts against live Zabbix; judges only provably-identical definitions (ADR 101) |
+| `ansible_reconcile.py` | 1 | `reconcile_ansible_inventory` — Ansible inventories (`ansible-inventory --list` JSON or INI) vs monitored hosts: unmonitored, unmanaged by product, IP drift; read-only (ADR 169) |
 | `triage.py` | 1 | `triage_slack_alert` — resolve an alert line's host, re-query live Zabbix, verdict (read-only); pure core in `alert_triage.py`; traffic-drop alerts judged by `traffic_verdict.py` (ADR 152) |
 
 ### Environment variables
