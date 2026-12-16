@@ -158,3 +158,21 @@ class TestReviewFixes:
         inv = {"a": {"ip": "2001:DB8:0:0::1", "groups": set()}}
         r = reconcile(inv, [_z("1", "a", ["2001:db8::1"])])
         assert r["ip_drift"] == []
+
+
+class TestInlineInventory:
+    def test_inline_text_for_http_clients(self):
+        client = RecordingClient({"host.get": [_z("1", "node-a")]})
+        out = run_tool(mod, "reconcile_ansible_inventory", client,
+                       inventory_text=json.dumps({"g": {"hosts": ["node-a"]}}))
+        assert "MATCH" in out
+
+    def test_nothing_given_says_so_without_calling_zabbix(self):
+        client = RecordingClient()
+        out = run_tool(mod, "reconcile_ansible_inventory", client)
+        assert out == "Pass inventory_paths or inventory_text." and client.calls == []
+
+    def test_bad_inline_yaml_is_named(self):
+        out = run_tool(mod, "reconcile_ansible_inventory", RecordingClient(),
+                       inventory_text="all:\n  hosts: {}\n")
+        assert out.startswith("Cannot read inventory 'inventory_text'")

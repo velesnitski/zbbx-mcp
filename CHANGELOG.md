@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   against the hosts Zabbix monitors – hosts managed but not monitored, hosts
   monitored but in no inventory (by product), and `ansible_host` IPs on none
   of the matched host's interfaces. Reads `ansible-inventory --list` JSON or
-  plain INI; read-only; in the `ops` tier; runs headless for a nightly check.
+  plain INI, from files or inline (`inventory_text`, for HTTP deployments); read-only; in the `ops` tier; runs headless for a nightly check.
 
 ## [1.19.1] - 2026-11-26
 

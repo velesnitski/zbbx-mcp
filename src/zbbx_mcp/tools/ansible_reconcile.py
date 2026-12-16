@@ -229,7 +229,8 @@ def register(mcp, resolver: InstanceResolver, skip: set[str] = frozenset()) -> N
 
         @mcp.tool()
         async def reconcile_ansible_inventory(
-            inventory_paths: str,
+            inventory_paths: str = "",
+            inventory_text: str = "",
             max_results: int = 50,
             instance: str = "",
         ) -> str:
@@ -246,17 +247,30 @@ def register(mcp, resolver: InstanceResolver, skip: set[str] = frozenset()) -> N
                     JSON from `ansible-inventory -i <inv> --list` (any
                     inventory format, ranges and children resolved by Ansible)
                     or a plain INI inventory. Confined to the allowed roots.
+                inventory_text: The same content passed inline, for a client
+                    that cannot share files with the server (an HTTP
+                    deployment). Merged with inventory_paths when both given.
                 max_results: Rows per section (default: 50)
                 instance: Zabbix instance (optional)
             """
             try:
-                inventory: dict[str, dict] = {}
+                sources: list[tuple[str, str]] = []
                 for path in [p.strip() for p in inventory_paths.split(",") if p.strip()]:
                     try:
                         with open(confined_input_path(path), encoding="utf-8") as fh:
-                            parsed = parse_inventory(fh.read())
+                            sources.append((path, fh.read()))
                     except (ValueError, OSError) as e:
                         return f"Cannot read inventory {path!r}: {e}"
+                if inventory_text.strip():
+                    sources.append(("inventory_text", inventory_text))
+                if not sources:
+                    return "Pass inventory_paths or inventory_text."
+                inventory: dict[str, dict] = {}
+                for label, text in sources:
+                    try:
+                        parsed = parse_inventory(text)
+                    except ValueError as e:
+                        return f"Cannot read inventory {label!r}: {e}"
                     for name, a in parsed.items():
                         _add(inventory, name, a["ip"])
                         inventory[name]["groups"] |= a["groups"]

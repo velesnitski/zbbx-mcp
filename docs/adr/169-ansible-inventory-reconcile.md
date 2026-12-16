@@ -36,7 +36,9 @@ does not.
   wrong pairing would hide the host the check exists to find.
 - **A DNS `ansible_host` is not judged** for IP drift; only literal IPs are
   compared.
-- Paths are confined to the allowed roots (ADR 076). The tool is in the
+- `inventory_text` takes the same content inline, for an HTTP deployment
+  whose server cannot see the client's files. Paths are confined to the
+  allowed roots (ADR 076). The tool is in the
   `ops` tier and runs headless (ADR 163) for a nightly job.
 
 ## Consequences
