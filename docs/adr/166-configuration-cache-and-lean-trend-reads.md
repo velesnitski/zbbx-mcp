@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (v1.19.0)
+Accepted (v1.19.0). The orjson parser was removed by ADR 171; the rest stands.
 
 ## Context
 

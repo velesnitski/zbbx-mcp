@@ -219,6 +219,7 @@ fixed headings (`## Problem`, `## Decision`, `## Test approach`,
 | [168](168-error-reporting-never-stops-the-server.md) | Error reporting never stops the server | `sentry-sdk` capped below 3; Sentry setup retries without a rejected option and otherwise disables itself instead of failing startup. |
 | [169](169-ansible-inventory-reconcile.md) | Reconcile Ansible inventories with monitored hosts | `reconcile_ansible_inventory`: managed-not-monitored, monitored-not-managed by product, IP drift; reads `ansible-inventory --list` JSON or INI; ambiguous short names never match. |
 | [170](170-http-mode-runs-in-a-container.md) | HTTP mode runs in a container | Image finds its packages (`PYTHONUSERBASE`); host/port via `mcp.settings`; `--host` defaults to localhost; DNS-rebinding guard always on, extra hosts via `ZABBIX_ALLOWED_HOSTS`. |
+| [171](171-remove-orjson.md) | Remove orjson | Four advisories with no fixed release, so a floor cannot help. Responses are parsed with the standard library; a test keeps the package out. |
 
 ## Writing a new ADR
 

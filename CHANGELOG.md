@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.20.2] - 2026-12-30
+
+### Security
+
+- **orjson removed** (ADR 171): every release up to 3.13.0 is affected by
+  CVE-2026-120506, CVE-2026-111182, CVE-2026-111186 and CVE-2026-111189, and
+  no fixed release exists. Zabbix responses are parsed with the standard
+  library instead.
+
 ## [1.20.1] - 2026-12-16
 
 ### Added
